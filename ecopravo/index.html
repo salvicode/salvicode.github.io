@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EcoPravo KR — MCP connector for the legislation of Kyrgyzstan</title>
+<meta name="description" content="EcoPravo KR is a remote MCP server that lets Claude search the laws and bylaws of the Kyrgyz Republic, read the exact text of an article on a given date and verify quotes against the official source.">
+<link rel="icon" href="../img/fav/favicon-32x32.png">
+<link href="https://fonts.googleapis.com/css2?family=Domine:wght@400;700&family=Montserrat:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<nav class="top"><a href="../">Salvicode</a> · <a href="privacy.html">Privacy policy</a> · <a href="#ru">Русский</a></nav>
+
+<h1>EcoPravo KR</h1>
+<p class="lead">MCP connector for Claude: the legislation of the Kyrgyz Republic, with every past edition of every act.</p>
+
+<p>EcoPravo KR is a remote <a href="https://modelcontextprotocol.io">Model Context Protocol</a> server. It gives Claude a searchable database of Kyrgyz laws, codes and bylaws built from the official Central Database of Legal Information of the Ministry of Justice (<a href="https://cbd.minjust.gov.kg">cbd.minjust.gov.kg</a>). Every fragment carries the dates it was in force, so Claude can answer with the norm that applied on a specific date, quote it word for word and check that a quote or a reference really exists.</p>
+
+<p>Areas covered: environmental law and environmental impact assessment, tax, labour, civil, criminal, family, housing, administrative offences, local self-government, corporate law, energy and gas supply, and the Constitution.</p>
+
+<h2>Connect</h2>
+<ol>
+  <li>In Claude open <b>Settings → Connectors</b> and add <b>EcoPravo KR</b> (or add a custom connector with the URL <code>https://eco-pravo-kr-test.tailad383c.ts.net/mcp</code>).</li>
+  <li>Sign in with Google.</li>
+  <li>Ask a legal question in a new chat; Claude calls the tools itself.</li>
+</ol>
+<div class="note"><b>Access is by request.</b> The server is run by one developer and is not open to everyone. Sign-in works only for Google accounts that have been approved. To request access, write to <a href="https://t.me/siryogakg">Telegram @siryogakg</a> with the Google e-mail you will sign in with.</div>
+
+<h2>Tools</h2>
+<p>All tools are read-only: they search and read the legal database and never change anything.</p>
+<table>
+<tr><th>Tool</th><th>What it does</th></tr>
+<tr><td><code>search_multi</code></td><td>Searches laws, codes, bylaws, methodologies and reference tables by meaning, optionally by area of law and on a given date.</td></tr>
+<tr><td><code>search_npa</code></td><td>Searches laws and codes only.</td></tr>
+<tr><td><code>get_article</code></td><td>Returns the exact text of an article or a part of it, in force today or on a given date, or all its editions.</td></tr>
+<tr><td><code>check_redaction</code></td><td>Shows which edition of an article was in force on a date.</td></tr>
+<tr><td><code>diff_editions</code></td><td>Compares two editions of an article word by word.</td></tr>
+<tr><td><code>validate_refs</code></td><td>Checks that cited articles exist and were in force on a date.</td></tr>
+<tr><td><code>verify_quotes</code></td><td>Checks numbers, deadlines and wording of a quote against the article text.</td></tr>
+<tr><td><code>compare_with_npa</code></td><td>Compares a fragment of a document with the applicable norms.</td></tr>
+<tr><td><code>draft_section</code></td><td>Collects norms for a section of an expert opinion.</td></tr>
+<tr><td><code>draft_tax_position</code></td><td>Collects tax norms for a written position on a tax question.</td></tr>
+<tr><td><code>find_methodology</code></td><td>Finds calculation methodologies (emissions, discharges and similar).</td></tr>
+<tr><td><code>find_pdk</code></td><td>Looks up maximum permissible concentrations and noise limits from the official tables.</td></tr>
+<tr><td><code>find_smz</code></td><td>Looks up the official average monthly wage figures.</td></tr>
+<tr><td><code>find_patent</code></td><td>Looks up the base patent tax amount for an activity.</td></tr>
+<tr><td><code>find_kurs</code></td><td>Returns the official National Bank exchange rate on a date.</td></tr>
+<tr><td><code>find_sooplata</code></td><td>Looks up patient co-payment amounts under the State Guarantee Programme.</td></tr>
+<tr><td><code>find_similar_cases</code></td><td>Searches the signed-in user's own case notes (each user sees only their own).</td></tr>
+<tr><td><code>server_info</code></td><td>Shows the database version and coverage.</td></tr>
+<tr><td><code>reload</code></td><td>Refreshes the server's search index after a database update.</td></tr>
+</table>
+
+<h2>Examples</h2>
+<ul>
+  <li>“What is the deadline for appealing a tax audit decision, and which article sets it?”</li>
+  <li>“Which edition of article 14 of the Law on Environmental Protection was in force on 1 March 2019? Quote it.”</li>
+  <li>“What is the maximum permissible concentration of nitrogen dioxide in ambient air? Cite the table.”</li>
+</ul>
+
+<h2>Limits</h2>
+<ul>
+  <li>The database contains the acts that have been imported; a search that finds nothing does not prove that no norm exists.</li>
+  <li>The answer is information, not legal advice.</li>
+</ul>
+
+<h2>Support</h2>
+<p>Telegram: <a href="https://t.me/siryogakg">@siryogakg</a>. Developer: Salvicode (Sergei Alekseev), Bishkek, Kyrgyzstan.</p>
+
+<h2 id="ru">По-русски</h2>
+<p>ЭкоПравоКР — MCP-коннектор для Claude: поиск по законам, кодексам и подзаконным актам Кыргызстана из Централизованного банка данных правовой информации Минюста, со всеми прошлыми редакциями. Claude находит норму, действовавшую на нужную дату, цитирует её дословно и сверяет цитаты и ссылки с текстом акта.</p>
+<p>Подключение: Claude → Settings → Connectors → добавить коннектор, вход через Google. Доступ по запросу: напишите в Telegram <a href="https://t.me/siryogakg">@siryogakg</a> и укажите Google-почту для входа. Все инструменты только читают базу. Ответ — справка, а не юридическая консультация.</p>
+
+<footer>© Salvicode · <a href="privacy.html">Privacy policy</a></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,30 @@
+/* Главная: один Сергей, две половины: слева нейросети (ночь), справа йога (день). Линию между ними можно двигать. */
+(function () {
+  'use strict';
+  const Y = window.Yogi, root = document.querySelector('[data-split]'); if (!Y || !root) return; const cv = root.querySelector('canvas'), ctx = cv.getContext('2d'), calm = matchMedia('(prefers-reduced-motion: reduce)'), { C, lerp, clamp } = Y, TAU = Math.PI * 2;
+  Y.load('lotus', 'lotus'); Y.load('lotus-night', 'lotus-night'); Y.ready().then(() => { once = true; }); root.classList.add('on'); const wd = root.querySelector('.h.n'); let W, H, S, ox, oy, dpr, k = .5, goal = .5, seen = true, last = 0, clock = 0, drag = false, dots = [], wide, once = true;
+  function rnd(s) { return () => (s = Math.imul(s ^ s >>> 15, 2246822507) + 1 | 0, ((s ^ s >>> 13) >>> 0) / 4294967296); }
+  function size() { const r = cv.parentNode.getBoundingClientRect(); W = r.width; H = r.height; dpr = Math.min(devicePixelRatio || 1, 2.5); cv.width = W * dpr; cv.height = H * dpr; wide = W > 860; const foot = root.querySelector('.ways').offsetHeight; S = wide ? Math.min((H - foot) * .74, W * .46) : Math.min(W * .8, (H - foot) * .66); ox = W / 2; oy = H - foot - S * .1; const q = rnd(7), hr = root.querySelector('.h span').getBoundingClientRect(), r0 = cv.getBoundingClientRect(), free = d => { const x = ox + d.x * S, y = oy - d.y * S; return x > hr.right - r0.left + 14 || y < hr.top - r0.top - 30 || y > hr.bottom - r0.top + 16; }; dots = []; /* под заголовком точек нет */ const n = wide ? 90 : 46;
+    for (let i = 0; i < n; i++) { const a = q() * TAU, d = .34 + Math.pow(q(), .7) * .8; dots.push({ x: Math.cos(a) * d * (wide ? 1.15 : .62), y: (wide ? .82 : .95) + Math.sin(a) * d * (wide ? .8 : .85), r: .006 + q() * .011, p: q() * TAU, c: q() < .25 }); } dots = dots.filter(free); once = true; }
+  function frame(now) {
+    requestAnimationFrame(frame); const dt = Math.min(.05, (now - last) / 1000 || .016); last = now; if (!seen || document.hidden || !W) return; if (calm.matches && !once && Math.abs(goal - k) < .001) return; once = false;
+    clock += dt; k += (goal + (calm.matches || drag || root.classList.contains('touched') ? 0 : Math.sin(clock * .6) * .035) - k) * (1 - Math.exp(-dt * 7));
+    const b = calm.matches ? 0 : Math.sin(clock * 1.25), x = W * k, sk = H * .05, o = { name: 'lotus', breathe: b };
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // день: солнце и горы
+    ctx.fillStyle = '#b6dde0'; ctx.fillRect(0, 0, W, H); const sy = oy - S * .86, disc = (r, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(ox, sy, r, 0, TAU); ctx.fill(); }; disc(S * (.92 + .03 * b), '#c9e6e5'); disc(S * (.66 + .02 * b), '#e0f0ea'); disc(S * (wide ? .36 : .42 + .012 * b), '#a84545');
+    const rid = (a, h, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(W + 10, oy); a.forEach(p => ctx.lineTo((1 - p[0]) * W, oy - p[1] * h)); ctx.lineTo(-10, oy); ctx.fill(); }; rid([[-.05, .6], [.06, .95], [.12, .7], [.2, 1], [.3, .5], [.4, .75], [.52, .4], [1.05, .6]], S * .46, '#8daab3'); rid([[-.05, .5], [.1, .3], [.2, .52], [.34, .24], [.5, .4], [1.05, .3]], S * .46, '#527f89');
+    ctx.fillStyle = '#b5bc98'; ctx.fillRect(0, oy - S * .05, W, H); ctx.fillStyle = Y.C.ink; ctx.beginPath(); ctx.ellipse(ox, oy, S * .54, S * .05, 0, 0, TAU); ctx.globalAlpha = .16; ctx.fill(); ctx.globalAlpha = 1; Y.lotus(ctx, S, ox, oy, o);
+    // ночь: та же поза линиями и сеть вокруг
+    ctx.save(); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(x + sk, 0); ctx.lineTo(x - sk, H); ctx.lineTo(0, H); ctx.clip(); ctx.fillStyle = '#101c26'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = '#0c161e'; ctx.fillRect(0, oy - S * .05, W, H);
+    const pts = dots.map(d => ({ x: ox + (d.x + Math.sin(clock * .5 + d.p) * .012) * S, y: oy - (d.y + Math.cos(clock * .43 + d.p) * .012) * S, r: d.r * S, c: d.c, p: d.p })), R = S * .24;
+    for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) { const d = Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y); if (d < R) { ctx.globalAlpha = (1 - d / R) * .7; ctx.strokeStyle = '#3fd0d6'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(pts[j].x, pts[j].y); ctx.stroke(); if (!calm.matches && (i * 7 + j) % 9 === 0) { const u = (clock * .5 + i * .13) % 1; ctx.globalAlpha = 1; ctx.fillStyle = '#ffb52e'; ctx.beginPath(); ctx.arc(lerp(pts[i].x, pts[j].x, u), lerp(pts[i].y, pts[j].y, u), 2.2, 0, TAU); ctx.fill(); } } }
+    ctx.globalAlpha = 1; for (const q of pts) { ctx.fillStyle = q.c ? '#ffb52e' : '#3fd0d6'; ctx.beginPath(); ctx.arc(q.x, q.y, q.r * (1 + .25 * Math.sin(clock * 1.7 + q.p)), 0, TAU); ctx.fill(); }
+    Y.lotus(ctx, S, ox, oy, { name: 'lotus-night', breathe: b, net: clock }); ctx.restore();
+    ctx.strokeStyle = '#14202b'; ctx.lineWidth = wide ? 7 : 5; ctx.beginPath(); ctx.moveTo(x + sk, -5); ctx.lineTo(x - sk, H + 5); ctx.stroke(); ctx.strokeStyle = '#fff'; ctx.lineWidth = wide ? 3 : 2; ctx.stroke(); if (wd) wd.style.clipPath = `polygon(0 0,${x + sk}px 0,${x - sk}px 100%,0 100%)`;
+  }
+  const at = e => clamp((e.clientX - cv.getBoundingClientRect().left) / W, .08, .92), st = cv.parentNode; let p0 = null;
+  root.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && !drag && !p0) { const q = at(e); goal = .5 - (q - .5) * .32; root.classList.add('touched'); } }); root.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !drag) { goal = .5; root.classList.remove('touched'); } });
+  st.addEventListener('pointerdown', e => { if (e.target.closest('a')) return; p0 = { x: e.clientX, id: e.pointerId }; }); st.addEventListener('pointermove', e => { if (!p0) return; if (!drag && Math.abs(e.clientX - p0.x) > 6) { drag = true; root.classList.add('touched'); st.setPointerCapture(p0.id); } if (drag) goal = at(e); }); ['pointerup', 'pointercancel'].forEach(n => st.addEventListener(n, () => { p0 = null; drag = false; }));
+  new IntersectionObserver(e => { seen = e[0].isIntersecting; last = performance.now(); }).observe(cv); new ResizeObserver(size).observe(st); size(); requestAnimationFrame(frame);
+})();
